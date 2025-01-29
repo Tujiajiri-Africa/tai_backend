@@ -57,11 +57,30 @@ def invoke_model(state: GenerativeUIState, config: RunnableConfig) -> Generative
     else:
         return {"result": str(result.content)}
     
-def invoke_tools():
-    pass
+def invoke_tools(state: GenerativeUIState) -> GenerativeUIState:
+    tools_map = {
+        "market-analyzer": analyze_markets,
+        "portfolio-manager": manage_portfolio,
+        "get-ticker-price": fetch_latest_ticker_price,
+        "risk-assesser": assess_risk,
+        "technical-analyzer": perform_technical_analysis,
+        "trade-axecutor": execute_trade
+    }
+    
+    if state['tool_calls'] is not None:
+        tool = state['tool_calls'][0]
+        selected_tool = tools_map[tool['type']]
+        return {"tool_result": selected_tool.invoke(tool['args'])}
+    else:
+        raise ValueError("No tool calls found in state")
 
-def invoke_tools_or_return():
-    pass
+def invoke_tools_or_return(state: GenerativeUIState) -> str:
+    if "result" in state and isinstance(state['result'], str):
+        return END
+    elif "tool_calls" in state and isinstance(state['tool_calls'], list):
+        return "invoke_tools"
+    else:
+        raise ValueError("Invalid state, no result or tool calls found.")
 
 def create_graph() ->CompiledGraph:
     workflow = StateGraph(GenerativeUIState)

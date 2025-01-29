@@ -1,0 +1,35 @@
+[project]
+name = "tai-bakend-python"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Dickens-odera",email = "dickensodera9@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13,<4.0"
+dependencies = [
+    "fastapi (>=0.115.7,<0.116.0)",
+    "langgraph (>=0.2.68,<0.3.0)",
+    "langchain (>=0.3.16,<0.4.0)",
+    "langchain-core (>=0.3.32,<0.4.0)",
+    "langchain-openai (>=0.3.2,<0.4.0)",
+    "python-dotenv (>=1.0.1,<2.0.0)",
+    "python-binance (>=1.0.27,<2.0.0)",
+    "ccxt (>=4.4.52,<5.0.0)",
+    "langserve (>=0.3.1,<0.4.0)",
+    "pydantic (>=2.10.6,<3.0.0)",
+    "langchain-community (>=0.3.16,<0.4.0)",
+    "langgraph-cli (>=0.1.70,<0.2.0)",
+    "langchain-anthropic (>=0.3.4,<0.4.0)",
+    "uvicorn (>=0.34.0,<0.35.0)",
+    "pandas (>=2.2.3,<3.0.0)",
+    "numpy (>=2.2.2,<3.0.0)",
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.scripts]
+launch = "hot_reload:start"

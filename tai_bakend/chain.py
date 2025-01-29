@@ -4,6 +4,15 @@ from langgraph.graph import END, StateGraph, CompiledGraph # type: ignore
 from langchain_core.runnables import RunnableConfig
 from langchain.output_parsers.openai_tools import JsonOutputToolsParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_openai import ChatOpenAI
+
+from tai_bakend.tools.market_analysis import analyze_markets
+from tai_bakend.tools.portfolio_manager import manage_portfolio
+from tai_bakend.tools.price_fetcher import fetch_latest_ticker_price
+from tai_bakend.tools.risk_assessment import assess_risk
+from tai_bakend.tools.technical_analyzer import perform_technical_analysis
+from tai_bakend.tools.trade_executor import execute_trade
+# TODO add backtesting tool
 
 class GenerativeUIState(TypedDict, total=False):
     input: HumanMessage
@@ -27,6 +36,27 @@ def invoke_model(state: GenerativeUIState, config: RunnableConfig) -> Generative
         ]
     )
 
+    model = ChatOpenAI(
+        model="gpt-4o", 
+        temperature=0, 
+        streaming=True
+    )
+    
+    tools = [fetch_latest_ticker_price, analyze_markets, perform_technical_analysis, assess_risk, manage_portfolio, execute_trade]
+    model_with_tools = model.bind_tools(tools)
+    chain = initial_prompt | model_with_tools
+    
+    result = chain.invoke({"input": state['input']}, config)
+    
+    if not isinstance(result, AIMessage):
+        raise ValueError("Invalid result from model. Expected Ai message.")
+
+    if isinstance(result.tool_calls, list) and len(result.tool_calls) > 0:
+        parsed_tools = tools_parser.invoke(result, config)
+        return {"tool_calls":  parsed_tools}
+    else:
+        return {"result": str(result.content)}
+    
 def invoke_tools():
     pass
 

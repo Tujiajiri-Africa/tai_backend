@@ -82,7 +82,7 @@ def invoke_tools_or_return(state: GenerativeUIState) -> str:
     else:
         raise ValueError("Invalid state, no result or tool calls found.")
 
-def create_graph() ->CompiledGraph:
+def create_graph() -> CompiledGraph:
     workflow = StateGraph(GenerativeUIState)
     
     workflow.add_node("invoke_model", invoke_model)

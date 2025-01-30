@@ -18,6 +18,17 @@ load_dotenv()
 
 @tool("get-historical-prices", args_schema=TickerPriceFetcherInput, return_direct=True)
 def fetch_historical_prices(ticker: str) -> Union[Dict, str]:
+    """_summary_
+
+    Args:
+        ticker (str): _description_
+
+    Raises:
+        ValueError: _description_
+
+    Returns:
+        Union[Dict, str]: _description_
+    """
     api_key = os.environ.get("BINANCE_API_KEY")
     api_secret = os.environ.get("BINANCE_API_SECRET")
     
@@ -31,7 +42,15 @@ def fetch_historical_prices(ticker: str) -> Union[Dict, str]:
     )
 
 @tool("get-ticker-price", args_schema=TickerPriceFetcherInput, return_direct=True)
-def fetch_latest_ticker_price(ticker: str) -> Dict[str]:
+def fetch_latest_ticker_price(ticker: str) -> Union[Dict, str]:
+    """_summary_
+
+    Args:
+        ticker (str): _description_
+
+    Returns:
+        Union[Dict, str]: _description_
+    """
     ticker = ticker.upper()
     
     endpoint = f"https://api.binance.com/api/v3/ticker/price?symbol={ticker}USDT"

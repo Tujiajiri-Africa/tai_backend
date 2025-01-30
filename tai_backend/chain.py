@@ -1,17 +1,18 @@
 from langchain_core.messages import AIMessage, HumanMessage
 from typing import List, Optional, TypedDict
-from langgraph.graph import END, StateGraph, CompiledGraph # type: ignore
+from langgraph.graph import END, StateGraph 
+from langgraph.graph.graph import CompiledGraph
 from langchain_core.runnables import RunnableConfig
 from langchain.output_parsers.openai_tools import JsonOutputToolsParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_openai import ChatOpenAI
 
-from tai_bakend.tools.market_analysis import analyze_markets
-from tai_bakend.tools.portfolio_manager import manage_portfolio
-from tai_bakend.tools.price_fetcher import fetch_latest_ticker_price
-from tai_bakend.tools.risk_assessment import assess_risk
-from tai_bakend.tools.technical_analyzer import perform_technical_analysis
-from tai_bakend.tools.trade_executor import execute_trade
+from tai_backend.tools.market_analysis.tool import analyze_markets
+from tai_backend.tools.portfolio_manager.tool import manage_portfolio
+from tai_backend.tools.price_fetcher.tool import fetch_latest_ticker_price
+from tai_backend.tools.risk_assessment.tool import assess_risk
+from tai_backend.tools.technical_analyzer.tool import perform_technical_analysis
+from tai_backend.tools.trade_executor.tool import execute_trade
 # TODO add backtesting tool
 
 class GenerativeUIState(TypedDict, total=False):

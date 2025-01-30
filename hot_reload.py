@@ -1,44 +1,26 @@
-from fastapi import FastAPI # type: ignore
-import uvicorn # type: ignore
-from dotenv import load_dotenv
-from datetime import datetime
-from fastapi.middleware.cors import CORSMiddleware # type: ignore
+import subprocess
+import sys
+from watchdog.observers import Observer # type: ignore
+from watchdog.events import FileSystemEventHandler # type: ignore
 
-load_dotenv()
+class ChangeHandler(FileSystemEventHandler):
+    def on_any_event(self, event):
+        if event.src_path.endswith('.py'):
+            print("Detected change. Restarting...")
+            subprocess.call([sys.executable, "-m", "tai_backend.server"])
 
-origins = [
-    "http://localhost",
-    "http://localhost:3000",
-]
 
-app = FastAPI(
-    title="TaiAi Backend",
-    version="1.0.0",
-    description="Tai AI backend server using Langchain's Runnable interface"
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-@app.get("/")
-def home():
-    return {
-        "status": "Active",
-        "date": datetime.now()
-}
-
-@app.get("/health")
-def health():
-    return {
-        "status": "Active",
-        "version": "1.0.0",
-}
-    
 def start():
-    print("Starting server...")
-    uvicorn.run(app, host='127.0.0.1', port=8000)
+    print("Server started at...")
+    observer = Observer()
+    observer.schedule(ChangeHandler(), path='.', recursive=True)
+    observer.start()
+
+    try:
+        subprocess.call([sys.executable, "-m", "tai_backend.server"])
+    except KeyboardInterrupt:
+        observer.stop()
+    observer.join() 
+    
+if __name__ == "__main__":
+    start()

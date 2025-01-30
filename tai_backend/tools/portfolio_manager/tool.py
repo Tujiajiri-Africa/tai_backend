@@ -7,4 +7,12 @@ from .schema import PortfolioManagerInput
 
 @tool("portfolio-manager", args_schema=PortfolioManagerInput, return_direct=True)
 def manage_portfolio(tickers: List[str]) -> Union[Dict, str]:
-    pass 
+    """_summary_
+
+    Args:
+        tickers (List[str]): _description_
+
+    Returns:
+        Union[Dict, str] | None: _description_
+    """
+    pass

@@ -7,4 +7,13 @@ from .schema import MarketAnalysisInput
 
 @tool("market-analyzer", args_schema=MarketAnalysisInput, return_direct=True)
 def analyze_markets(tickers: List[str]) -> Union[Dict, str]:
-    pass 
+    """_summary_
+
+    Args:
+        tickers (List[str]): _description_
+
+    Returns:
+        Union[Dict, str] | None: _description_
+    """
+    pass
+    

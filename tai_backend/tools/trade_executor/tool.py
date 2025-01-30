@@ -7,4 +7,12 @@ from .schema import TradeExecutorInput
 
 @tool("trade-axecutor", args_schema=TradeExecutorInput, return_direct=True)
 def execute_trade(tickers: List[str]) -> Union[Dict, str]:
-    pass 
+    """_summary_
+
+    Args:
+        tickers (List[str]): _description_
+
+    Returns:
+        Union[Dict, str]| None: _description_
+    """
+    pass

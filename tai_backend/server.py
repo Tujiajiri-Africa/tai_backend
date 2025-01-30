@@ -32,7 +32,7 @@ graph = create_graph()
     
 runnable = graph.with_types(input_type=ChatInputType, output_type=dict)
     
-add_routes(app, runnable, path="/chat", playground_type="chat")
+add_routes(app, runnable, path="/api/chat", playground_type="chat")
     
 @app.get("/")
 def home():

@@ -11,7 +11,6 @@ class ChangeHandler(FileSystemEventHandler):
 
 
 def start():
-    print("Server started at...")
     observer = Observer()
     observer.schedule(ChangeHandler(), path='.', recursive=True)
     observer.start()

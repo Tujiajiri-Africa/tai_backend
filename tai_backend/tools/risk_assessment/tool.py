@@ -15,4 +15,6 @@ def assess_risk(tickers: List[str]) -> Union[Dict, str]:
     Returns:
         Union[Dict, str]| None: _description_
     """
-    pass
+    return {
+        "risk_level": "LOW"
+    }

@@ -15,4 +15,6 @@ def manage_portfolio(tickers: List[str]) -> Union[Dict, str]:
     Returns:
         Union[Dict, str] | None: _description_
     """
-    pass
+    return {
+        "portfolio_value": 20
+    }

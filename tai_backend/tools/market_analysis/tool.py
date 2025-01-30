@@ -15,5 +15,8 @@ def analyze_markets(tickers: List[str]) -> Union[Dict, str]:
     Returns:
         Union[Dict, str] | None: _description_
     """
-    pass
+    return {
+        "RSI": 70,
+        "MACD": 30
+    }
     

@@ -15,4 +15,7 @@ def perform_technical_analysis(tickers: List[str]) -> Union[Dict, str]:
     Returns:
         Union[Dict, str]: _description_
     """
-    pass
+    return {
+        "SMA_20": 55,
+        "EMA_50": 70
+    }

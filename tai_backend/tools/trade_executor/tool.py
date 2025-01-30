@@ -15,4 +15,9 @@ def execute_trade(tickers: List[str]) -> Union[Dict, str]:
     Returns:
         Union[Dict, str]| None: _description_
     """
-    pass
+    return {
+        "trade_type": "buy",
+        "amount": 0.001,
+        "ticker": "BTC",
+        "status": "success"
+    }

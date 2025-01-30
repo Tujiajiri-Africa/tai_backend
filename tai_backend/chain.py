@@ -1,11 +1,14 @@
-from langchain_core.messages import AIMessage, HumanMessage
-from typing import List, Optional, TypedDict
+import operator
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from typing import List, Optional, TypedDict, Union
 from langgraph.graph import END, StateGraph 
 from langgraph.graph.graph import CompiledGraph
 from langchain_core.runnables import RunnableConfig
 from langchain.output_parsers.openai_tools import JsonOutputToolsParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_openai import ChatOpenAI
+from langchain_core.messages import BaseMessage, FunctionMessage
+from typing import Literal, TypedDict, Annotated, Sequence
 
 from tai_backend.tools.market_analysis.tool import analyze_markets
 from tai_backend.tools.portfolio_manager.tool import manage_portfolio
@@ -15,14 +18,17 @@ from tai_backend.tools.technical_analyzer.tool import perform_technical_analysis
 from tai_backend.tools.trade_executor.tool import execute_trade
 # TODO add backtesting tool
 
+
 class GenerativeUIState(TypedDict, total=False):
-    input: HumanMessage
-    result: Optional[str] 
+    input: Annotated[Sequence[BaseMessage], operator.add]#HumanMessage | str
+    #result: List[Union[HumanMessage, AIMessage, SystemMessage]]
+    result:Optional[str]
     """Plan text response if no tool was used"""
     tool_calls: Optional[List[dict]]
     """A list of parsed tool calls"""
     tool_result: Optional[dict]
     """The result of the tool call"""
+    #messages: Annotated[Sequence[BaseMessage], operator.add]
 
 def invoke_model(state: GenerativeUIState, config: RunnableConfig) -> GenerativeUIState:
     tools_parser = JsonOutputToolsParser()
@@ -31,15 +37,17 @@ def invoke_model(state: GenerativeUIState, config: RunnableConfig) -> Generative
             (
                 "system",
                 "You are a helpful assistant. You're provided a list of tools and an nput from the user.\n"
-                + "Your job is to determine whether or not you have a tool which can handle the user's input or respond with plain text."
+                + "Your job is to determine whether or not you have a tool which can handle the user's input or respond with plain text.\n"
+                + "If the user question is outside of the scope of the tools at your  disposal, politely tell the user that you do not have access to\n"
+                + "that information and suggest their next steps"
             ),
-            MessagesPlaceholder("input")
+            MessagesPlaceholder(variable_name="input")
         ]
     )
 
     model = ChatOpenAI(
-        model="gpt-4o", 
-        temperature=0, 
+        model="gpt-4o-mini", 
+        temperature=0.7, 
         streaming=True
     )
     

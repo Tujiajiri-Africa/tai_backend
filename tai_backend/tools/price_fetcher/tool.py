@@ -75,7 +75,9 @@ def fetch_latest_ticker_price(ticker: str) -> Union[Dict, str]:
         }
     except requests.exceptions.RequestException as err:
         print(err)
-        return f"There was an error fetching the {ticker} price. Please check back later"
+        return {
+            "error": f"There was an error fetching the {ticker} price. Please check back later"
+        }
         
     
     

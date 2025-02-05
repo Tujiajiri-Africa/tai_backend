@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware # type: ignore
 from tai_backend.chain import create_graph
 from tai_backend.chat_input_types import ChatInputType 
 from langserve import add_routes # type: ignore
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 load_dotenv()
 
@@ -20,6 +21,9 @@ app = FastAPI(
     description="Tai AI backend server using Langchain's Runnable interface"
 )
 
+#app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*.yourdomain.com"])
+#from fastapi_limiter import FastAPILimiter
+#from fastapi_limiter.depends import RateLimiter
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,

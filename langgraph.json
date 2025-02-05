@@ -1,0 +1,10 @@
+{
+    "dependencies": [
+        "langchain_openai",
+        "./pyproject.toml"
+    ],
+    "graphs": {
+        "tai_backend": "./tai_backend/chain.py:create_graph"
+    },
+    "env": "./.env"
+}

@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  server:
+    network_mode: host
+    container_name: tai_backend
+    command: poetry run uvicorn hot_reload:start
+    build:
+      context: .
+      dockerfile: Dockerfile
+      network: host
+    image: tai_backend
+    restart: always
+    init: true

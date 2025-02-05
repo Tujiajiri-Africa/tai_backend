@@ -1,1 +1,1 @@
-web: gunicorn hot_reload:start
+web: gunicorn wsgi:app

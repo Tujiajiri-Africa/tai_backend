@@ -1,1 +1,1 @@
-web: gunicorn hotrealod:start
+web: gunicorn hot_reload:start

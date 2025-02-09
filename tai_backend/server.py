@@ -60,8 +60,8 @@ def health():
         "version": "1.0.0",
 }
 
-@app.get("/api/v1/{ticker}/price")
-def get_ticker_price_data(
+@app.get("/api/v1/{ticker}/price", summary="Get the ticker price information")
+def get_ticker_price(
     ticker: Annotated[str, Path(title="The ticker of the asset to fetch price for")],
 ):
     data = binance_service.get_ticker(ticker)
@@ -69,6 +69,14 @@ def get_ticker_price_data(
     
     return JSONResponse(content=json_response)
 
+@app.get("/api/v1/{symbol}/avg-price", summary="Get the ticker average price")
+def get_ticker_average_price(
+    ticker: Annotated[str, Path(title="The ticker of the asset to fetch the average price for")],
+):
+    data = binance_service.get_avg_price(ticker)
+    json_response = jsonable_encoder(data)
+    
+    return JSONResponse(content=json_response)
 
 def start() -> None:
     print("Starting server...")

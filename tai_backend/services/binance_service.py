@@ -26,24 +26,32 @@ class TickerPriceData(BaseModel):
 
 class BinanceApiService(object):
     def __init__(self):
-        self.client = Client(
-            api_key=API_KEY, 
-            api_secret=API_SECRET, 
-            testnet=True
-        )
+        self.client = self.init_binance_client(api_key=API_KEY, api_secret=API_SECRET)
         
-    def get_avg_price(self, ticker: str):
+    def init_binance_client(self, api_key, api_secret, isTestnet=False):
         try:
-            ticker= ticker.upper()
-            return self.client.get_avg_price(symbol=f"{ticker}USDT")
+            return Client(
+            api_key=api_key, 
+            api_secret=api_secret, 
+            testnet=isTestnet
+        )
+        except BinanceAPIException as e:
+            traceback.format_exc(f"Failed to instantiate binance client {e.message}")
+        
+    def get_avg_price(self, symbol: str):
+        try:
+            ticker = f"{symbol}USDT"
+            ticker = ticker.upper()
+            return self.client.get_avg_price(symbol=f"{ticker}")
         except BinanceAPIException as e:
             print(f"Error")
-            traceback.print_exc(f"Failed to load {ticker} price from binance {e.message}")
+            traceback.format_exc(f"Failed to load {ticker} price from binance {e.message}")
                 
     def get_ticker(self, symbol:str):
         try:
-            symbol = symbol.upper()
-            return self.client.get_ticker(symbol=f"{symbol}USDT")
+            ticker = f"{symbol}USDT"
+            ticker = ticker.upper()
+            return self.client.get_ticker(symbol=f"{ticker}")
         except BinanceAPIException as e:
             print(f"Error")
-            traceback.print_exc(f"Failed to load {symbol} price from binance {e.message}")    
+            traceback.format_exc(f"Failed to load {symbol} price from binance {e.message}")    

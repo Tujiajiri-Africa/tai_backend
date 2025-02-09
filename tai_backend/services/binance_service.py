@@ -30,15 +30,16 @@ class BinanceApiService(object):
             testnet=True
         )
         
-    def get_avg_price(self, ticker):
+    def get_avg_price(self, ticker: str):
         try:
             return self.client.get_avg_price(symbol=f"{ticker}USDT")
         except BinanceAPIException as e:
             print(f"Error")
             raise ValueError(f"Failed to load {ticker} price from binance {e.message}")
     
-    def get_ticker(self, symbol):
+    def get_ticker(self, symbol:str):
         try:
+            symbol = symbol.upper()
             return self.client.get_ticker(symbol=f"{symbol}USDT")
         except BinanceAPIException as e:
             print(f"Error")

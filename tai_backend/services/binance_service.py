@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from binance import Client, BinanceSocketManager
+from binance.exceptions import BinanceAPIException
 from pydantic import BaseModel
 load_dotenv()
 
@@ -30,8 +31,16 @@ class BinanceApiService(object):
         )
         
     def get_avg_price(self, ticker):
-        return self.client.get_avg_price(symbol=f"{ticker}USDT")
+        try:
+            return self.client.get_avg_price(symbol=f"{ticker}USDT")
+        except BinanceAPIException as e:
+            print(f"Error")
+            raise ValueError(f"Failed to load {ticker} price from binance {e.message}")
     
     def get_ticker(self, symbol):
-        return self.client.get_ticker(symbol=f"{symbol}USDT")
+        try:
+            return self.client.get_ticker(symbol=f"{symbol}USDT")
+        except BinanceAPIException as e:
+            print(f"Error")
+            raise ValueError(f"Failed to load {symbol} price from binance {e.message}")
     

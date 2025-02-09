@@ -294,7 +294,7 @@ class CryptoAssistant:
             chain = self.prompt_template | model_with_tools
             
             session_id = uuid.uuid4()
-            config = {"configurable": {"session_id": session_id}}
+            #config = {"configurable": {"session_id": session_id}}
             
             result = chain.invoke({"input": state['input']}, config)
             
@@ -348,11 +348,11 @@ class CryptoAssistant:
                 logger.info("Returning final result")
                 return END
             
-            if "tool_calls" in state and isinstance(state['tool_calls'], list):
+            elif "tool_calls" in state and isinstance(state['tool_calls'], list):
                 logger.info("Proceeding to tool invocation")
                 return "invoke_tools"
-            
-            raise ValueError("Invalid state, no result or tool calls found")
+            else:
+                raise ValueError("Invalid state, no result or tool calls found")
             
         except Exception as e:
             logger.error(f"Error in determine_next_step: {str(e)}", exc_info=True)
@@ -377,4 +377,5 @@ def create_graph() -> CompiledGraph:
     workflow.set_entry_point("invoke_model")
     workflow.set_finish_point("invoke_tools")
     
-    return workflow.compile()
+    graph = workflow.compile()
+    return graph

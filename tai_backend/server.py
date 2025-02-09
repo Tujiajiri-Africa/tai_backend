@@ -62,7 +62,7 @@ def health():
 
 @app.get("/api/v1/{ticker}/price")
 def get_ticker_price_data(
-    ticker: Annotated[str, Path(title="The ticker of the asset price for")],
+    ticker: Annotated[str, Path(title="The ticker of the asset to fetch price for")],
 ):
     data = binance_service.get_ticker(ticker)
     json_response = jsonable_encoder(data)

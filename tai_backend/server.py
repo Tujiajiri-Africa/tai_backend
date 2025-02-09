@@ -1,4 +1,4 @@
-from fastapi import FastAPI # type: ignore
+from fastapi import FastAPI, Path, Query # type: ignore
 import uvicorn # type: ignore
 from dotenv import load_dotenv
 from datetime import datetime
@@ -7,6 +7,10 @@ from tai_backend.chain import create_graph
 from tai_backend.chat_input_types import ChatInputType 
 from langserve import add_routes # type: ignore
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from tai_backend.services.binance_service import BinanceApiService
+from fastapi.responses import JSONResponse
+from fastapi.encoders import jsonable_encoder
+from typing import Annotated
 
 load_dotenv()
 
@@ -34,6 +38,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+binance_service = BinanceApiService()
+
 graph = create_graph()
     
 runnable = graph.with_types(input_type=ChatInputType, output_type=dict)
@@ -53,7 +59,17 @@ def health():
         "status": "Active",
         "version": "1.0.0",
 }
+
+@app.get("/api/v1/{ticker}/price")
+def get_ticker_price_data(
+    ticker: Annotated[str, Path(title="The ticker of the asset price for")],
+):
+    data = binance_service.get_ticker(ticker)
+    json_response = jsonable_encoder(data)
     
+    return JSONResponse(content=json_response)
+
+
 def start() -> None:
     print("Starting server...")
     uvicorn.run(app, host='127.0.0.1', port=8000)

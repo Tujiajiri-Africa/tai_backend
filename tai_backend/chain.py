@@ -303,7 +303,7 @@ class CryptoAssistant:
             
             if(isinstance(result.tool_calls, list) and len(result.tool_calls) > 0):
                 logger.info("Model decided to invoke tools")
-                parsed_tools = self.tools_parser.invoke(result, config)
+                parsed_tools = self.tools_parser.ainvoke(result, config) #invoke
                 return {"tool_calls": parsed_tools}
             else:
                 logger.info("Model returned a plain text response")

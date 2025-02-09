@@ -27,7 +27,7 @@ class BinanceApiService(object):
         self.client = Client(
             api_key=API_KEY, 
             api_secret=API_SECRET, 
-            testnet=False
+            testnet=True
         )
         
     def get_avg_price(self, ticker):

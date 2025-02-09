@@ -13,7 +13,8 @@ load_dotenv()
 origins = [
     "http://localhost",
     "http://localhost:3000",
-    "https://tai-ai.ajirapay.finance"
+    "https://tai-ai.ajirapay.finance",
+    "*.ajirapay.finance"
 ]
 
 app = FastAPI(

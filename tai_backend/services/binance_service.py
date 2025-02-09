@@ -43,7 +43,7 @@ class BinanceApiService(object):
         try:
             ticker = f"{symbol}USDT"
             ticker = ticker.upper()
-            return self.client.get_avg_price(symbol=f"{ticker}")
+            return self.client.get_avg_price(symbol=ticker)
         except BinanceAPIException as e:
             traceback.format_exc(f"Failed to load {ticker} price from binance {e.message}")
             return f"Failed to load {ticker} price from binance {e.message}"
@@ -52,7 +52,7 @@ class BinanceApiService(object):
         try:
             ticker = f"{symbol}USDT"
             ticker = ticker.upper()
-            return self.client.get_ticker(symbol=f"{ticker}")
+            return self.client.get_ticker(symbol=ticker)
         except BinanceAPIException as e:
             traceback.format_exc(f"Failed to load {symbol} price from binance {e.message}")    
             return f"Failed to load {symbol} price from binance {e.message}"

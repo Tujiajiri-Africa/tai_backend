@@ -33,7 +33,7 @@ class BinanceApiService(object):
             return Client(
             api_key=api_key, 
             api_secret=api_secret, 
-            testnet=isTestnet
+            testnet=False
         )
         except BinanceAPIException as e:
             traceback.print_exc(f"Failed to instantiate binance client {e.message}")

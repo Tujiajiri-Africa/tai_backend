@@ -58,7 +58,8 @@ def fetch_latest_ticker_price(ticker: str) -> Union[Dict, str]:
     endpoint = f"https://api.binance.com/api/v3/ticker/price?symbol={symbol}"
     
     headers = {
-        "Accept": "application/json"
+        "Accept": "application/json",
+        "Content-Type": "application/json"
     }
     
     try:

@@ -37,6 +37,7 @@ class BinanceApiService(object):
         )
         except BinanceAPIException as e:
             traceback.format_exc(f"Failed to instantiate binance client {e.message}")
+            return f"Client error {e.message}"
         
     def get_avg_price(self, symbol: str):
         try:
@@ -44,8 +45,8 @@ class BinanceApiService(object):
             ticker = ticker.upper()
             return self.client.get_avg_price(symbol=f"{ticker}")
         except BinanceAPIException as e:
-            print(f"Error")
             traceback.format_exc(f"Failed to load {ticker} price from binance {e.message}")
+            return f"Failed to load {ticker} price from binance {e.message}"
                 
     def get_ticker(self, symbol:str):
         try:
@@ -53,5 +54,5 @@ class BinanceApiService(object):
             ticker = ticker.upper()
             return self.client.get_ticker(symbol=f"{ticker}")
         except BinanceAPIException as e:
-            print(f"Error")
             traceback.format_exc(f"Failed to load {symbol} price from binance {e.message}")    
+            return f"Failed to load {symbol} price from binance {e.message}"

@@ -28,7 +28,7 @@ class BinanceApiService(object):
     def __init__(self):
         self.client = self.init_binance_client(api_key=API_KEY, api_secret=API_SECRET)
         
-    def init_binance_client(self, api_key, api_secret, isTestnet=False):
+    def init_binance_client(self, api_key, api_secret, isTestnet=True):
         try:
             return Client(
             api_key=api_key, 

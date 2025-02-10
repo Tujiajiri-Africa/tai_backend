@@ -69,7 +69,7 @@ def get_ticker_price(
     
     return JSONResponse(content=json_response)
 
-@app.get("/api/v1/{symbol}/avg-price", summary="Get the ticker average price")
+@app.get("/api/v1/{ticker}/avg-price", summary="Get the ticker average price")
 def get_ticker_average_price(
     ticker: Annotated[str, Path(title="The ticker of the asset to fetch the average price for")],
 ):

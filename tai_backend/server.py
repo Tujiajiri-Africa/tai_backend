@@ -8,6 +8,8 @@ from tai_backend.chat_input_types import ChatInputType
 from langserve import add_routes # type: ignore
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from tai_backend.services.binance_service import BinanceApiService
+from tai_backend.services.market_data_service import MarketDataService
+
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from typing import Annotated
@@ -39,6 +41,7 @@ app.add_middleware(
 )
 
 binance_service = BinanceApiService()
+market_servive = MarketDataService()
 
 graph = create_graph()
     
@@ -74,6 +77,13 @@ def get_ticker_average_price(
     ticker: Annotated[str, Path(title="The ticker of the asset to fetch the average price for")],
 ):
     data = binance_service.get_avg_price(ticker)
+    json_response = jsonable_encoder(data)
+    
+    return JSONResponse(content=json_response)
+
+@app.get("/api/v1/markets/summary", summary="Get the top global assets by market cap")
+def get_top_assets_by_marketcap():
+    data = market_servive.get_top_performing_assets()
     json_response = jsonable_encoder(data)
     
     return JSONResponse(content=json_response)

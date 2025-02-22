@@ -88,6 +88,15 @@ def get_top_assets_by_marketcap():
     
     return JSONResponse(content=json_response)
 
+@app.get("/api/v1/tokenmeta/test", summary="Get the test token metadata")
+def get_test_token_metadata():
+    return {
+        "name": "Test AJP",
+        "symbol": "tAJP",
+        "description":"An autonomous multiagent crypto assistant",
+        "image":"https://raw.githubusercontent.com/Tujiajiri-Africa/AjiraPayFinance-Presale-UI/main/src/assets/ajira_pay_logo.jpg"
+    }
+    
 def start() -> None:
     print("Starting server...")
     uvicorn.run(app, host='127.0.0.1', port=8000)

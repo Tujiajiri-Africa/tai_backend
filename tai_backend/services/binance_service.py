@@ -56,3 +56,6 @@ class BinanceApiService(object):
         except BinanceAPIException as e:
             traceback.print_exc(f"Failed to load {symbol} price from binance {e.message}")    
             return f"Failed to load {symbol} price from binance {e.message}"
+        
+    def get_historical_k_lines(self, symbol: str):
+        pass

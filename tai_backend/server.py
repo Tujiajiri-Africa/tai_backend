@@ -81,6 +81,12 @@ def get_ticker_average_price(
     
     return JSONResponse(content=json_response)
 
+@app.get('/api/v1/{ticker}/analysis', summary="Performs technical analysis on the given ticker")
+def get_technical_indicators(
+    ticker: Annotated[str, Path(title="The asset symbol to perform technical analysis on")]
+):
+    pass    
+
 @app.get("/api/v1/markets/summary", summary="Get the top global assets by market cap")
 def get_top_assets_by_marketcap():
     data = market_servive.get_top_performing_assets()

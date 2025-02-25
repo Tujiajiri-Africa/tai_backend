@@ -119,8 +119,8 @@ class BacktestResponse(BaseModel):
 class OrderCreate(BaseModel):
     strategy_id: UUID4
     trading_pair: str
-    side: str = Field(..., regex="^(BUY|SELL)$")
-    order_type: str = Field(..., regex="^(MARKET|LIMIT)$")
+    side: str = Field(..., pattern="^(BUY|SELL)$")
+    order_type: str = Field(..., pattern="^(MARKET|LIMIT)$")
     quantity: float = Field(..., gt=0)
     price: Optional[float] = Field(None, gt=0)
     stop_loss: Optional[float] = None
@@ -176,3 +176,17 @@ class WorkflowResponse(WorkflowCreate):
     updated_at: datetime
     results: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
+    
+class AnalysisSuccessResponse(BaseModel):
+    success: bool = True
+    message: str = "Success"
+    error: str = ""
+    trend: str
+    data: dict
+
+class AnalysisErrorResponse(BaseModel):
+    success: bool = False
+    message: str = ""
+    error: str
+    trend: Optional[str] = None
+    data: Optional[dict] = None

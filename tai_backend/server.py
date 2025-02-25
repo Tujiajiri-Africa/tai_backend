@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Path, Query # type: ignore
+from fastapi import FastAPI, Depends, HTTPException, Path, Query
 import uvicorn # type: ignore
 from dotenv import load_dotenv
 from datetime import datetime
@@ -10,6 +10,8 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from tai_backend.services.binance_service import BinanceApiService
 from tai_backend.services.market_data_service import MarketDataService
 from tai_backend.services.technical_analysis_service import TechnicalAnalyzer
+from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResponse
+from tai_backend.exceptions.custom_exceptions import DataFetchError, IndicatorCalculationError
 
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
@@ -43,14 +45,24 @@ app.add_middleware(
 
 binance_service = BinanceApiService()
 market_servive = MarketDataService()
-technical_analyzer = TechnicalAnalyzer()
+#technical_analyzer = TechnicalAnalyzer()
 
 graph = create_graph()
     
 runnable = graph.with_types(input_type=ChatInputType, output_type=dict)
     
 add_routes(app, runnable, path="/api/chat", playground_type="chat")
-    
+
+# Dependency
+def get_technical_analyzer(
+    ticker: Annotated[str, Path(title="The asset symbol (e.g., BTC-USD)", pattern=r"^[A-Z0-9-]+$")],
+    period: Annotated[str, Query(title="Time period for analysis", examples=["1y", "1mo"], pattern=r"^(1y|1mo|1d|1h)$")] = "1y"
+) -> TechnicalAnalyzer:
+    #days = {'1y': 365, '1mo': 30, '1d': 1, '1h': 1}
+    analyzer = TechnicalAnalyzer(symbol=ticker, period=period)
+    #analyzer.interval = '1h' if period == '1h' else '1d'
+    return analyzer
+
 @app.get("/")
 def home():
     return {
@@ -83,35 +95,90 @@ def get_ticker_average_price(
     
     return JSONResponse(content=json_response)
 
-@app.get('/api/v1/{ticker}/analysis', summary="Performs technical analysis on the given crypto asset ticker")
-def get_technical_indicators(
-    ticker: Annotated[str, Path(title="The asset symbol to perform technical analysis on")]
+@app.get(
+    '/api/v1/{ticker}/analysis', 
+    summary="Performs technical analysis on the given crypto asset ticker",
+    response_model=AnalysisSuccessResponse,
+    responses={
+        200: {"model": AnalysisSuccessResponse, "description": "Successful analysis"},
+        400: {"model": AnalysisErrorResponse, "description": "Invalid ticker or period"},
+        500: {"model": AnalysisErrorResponse, "description": "Server error during analysis"}
+    }
+)
+async def get_technical_indicators(
+    #ticker: Annotated[str, Path(title="The asset symbol to perform technical analysis on")]
+    analyzer: TechnicalAnalyzer = Depends(get_technical_analyzer),
 ):
     try:
-        trend, latest_data = technical_analyzer.analyze_asset_trend(symbol=f"{ticker}", period="1y")
+        # trend, latest_data = technical_analyzer.analyze_asset_trend(symbol=f"{ticker}", period="1y")
         
-        data = {
-            "success": True,
-            "message": "Success",
-            "error": "",
-            "trend": trend,
-            "data": latest_data
-        }
+        # data = {
+        #     "success": True,
+        #     "message": "Success",
+        #     "error": "",
+        #     "trend": trend,
+        #     "data": latest_data
+        # }
         
-        json_response = jsonable_encoder(data)
-        return JSONResponse(content=json_response)
-    except Exception as e:
-        error = {
-            "success": False,
-            "message": "",
-            "error": "Server  Error",
-            "data": None,
-            "trend": None
-        }
-        
-        json_response = jsonable_encoder(error)
-        return JSONResponse(content=json_response)
+        # json_response = jsonable_encoder(data)
+        # return JSONResponse(content=json_response)
+        trend, latest_data = analyzer.analyze_asset_trend()
+        latest_data['timestamp'] = datetime.now().isoformat()
 
+        return JSONResponse(
+            content={
+                "success": True,
+                "message": "Success",
+                "error": "",
+                "trend": trend,
+                "data": latest_data
+            },
+            headers={"Cache-Control": "no-store"}
+        )
+    except DataFetchError as e:
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "success": False,
+                "message": "",
+                "error": f"Data fetch failed: {str(e)}",
+                "trend": None,
+                "data": None
+            }
+        )
+    except IndicatorCalculationError as e:
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "success": False,
+                "message": "",
+                "error": f"Indicator calculation failed: {str(e)}",
+                "trend": None,
+                "data": None
+            }
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "success": False,
+                "message": "",
+                "error": f"Invalid input: {str(e)}",
+                "trend": None,
+                "data": None
+            }
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "success": False,
+                "message": "",
+                "error": f"Unexpected server error: {str(e)}",
+                "trend": None,
+                "data": None
+            }
+        )
 @app.get("/api/v1/markets/summary", summary="Get the top global assets by market cap")
 def get_top_assets_by_marketcap():
     data = market_servive.get_top_performing_assets()

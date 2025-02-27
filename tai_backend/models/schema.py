@@ -214,3 +214,14 @@ class AnalysisErrorResponse(BaseModel):
     error: str
     trend: Optional[str] = None
     data: Optional[dict] = None
+    
+class NewApiKeyRequest(BaseModel):
+    name: str
+    project_id: str
+    description: Optional[str] = None
+    user_id: str
+    environment: Optional[str] = "prod"
+    
+class NewApiKeyResponse(BaseModel):
+    plaintext_key: str    
+    id: str

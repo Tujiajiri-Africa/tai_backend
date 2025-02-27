@@ -12,6 +12,7 @@ from tai_backend.services.market_data_service import MarketDataService
 from tai_backend.services.technical_analysis_service import TechnicalAnalyzer
 from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResponse
 from tai_backend.exceptions.custom_exceptions import DataFetchError, IndicatorCalculationError
+from tai_backend.routes import api_key
 
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
@@ -31,6 +32,8 @@ app = FastAPI(
     version="1.0.0",
     description="Tai AI backend server using Langchain's Runnable interface"
 )
+
+app.include_router(api_key.router, prefix="/api/v1")
 
 #app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*.yourdomain.com"])
 #from fastapi_limiter import FastAPILimiter
@@ -179,6 +182,7 @@ async def get_technical_indicators(
                 "data": None
             }
         )
+        
 @app.get("/api/v1/markets/summary", summary="Get the top global assets by market cap")
 def get_top_assets_by_marketcap():
     data = market_servive.get_top_performing_assets()
@@ -194,10 +198,6 @@ def get_test_token_metadata():
         "description":"An autonomous multiagent crypto assistant",
         "image":"https://raw.githubusercontent.com/Tujiajiri-Africa/AjiraPayFinance-Presale-UI/main/src/assets/ajira_pay_logo.jpg"
     }
-
-@app.get("/api/v1/keys/logs", summary="Test API Key loggings")
-def get_get_logs():
-    pass
     
 def start() -> None:
     print("Starting server...")

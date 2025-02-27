@@ -176,13 +176,37 @@ class WorkflowResponse(WorkflowCreate):
     updated_at: datetime
     results: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
-    
+
+class AnalaysisData(BaseModel):
+    open: float
+    close: float
+    high: float
+    low: float
+    volume: float
+    SMA_20: float
+    EMA_20: float
+    MACD: float
+    MACD_SIGNAL: float
+    MACD_DIFF: float
+    ICHIMOKU_A: float
+    ICHIMOKU_B: float
+    RSI: float
+    STOCH_K: float
+    STOCH_D: float
+    CCI: float
+    BB_UPPER: float
+    BB_LOWER: float
+    BB_MIDDLE: float
+    ATR: float
+    OBV: float
+    timestamp: str
+        
 class AnalysisSuccessResponse(BaseModel):
     success: bool = True
     message: str = "Success"
     error: str = ""
     trend: str
-    data: dict
+    data: AnalaysisData
 
 class AnalysisErrorResponse(BaseModel):
     success: bool = False

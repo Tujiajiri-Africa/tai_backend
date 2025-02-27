@@ -17,10 +17,11 @@ async def verify_api_key(api_key: str = Depends(api_key_header)):
         raise HTTPException(status_code=404, detail="Missing API key")
     
     if not stored_key["is-active"]:
-        raise HTTPException(status_code=401, detail="Invalid or inactive API Key")
+        raise HTTPException(status_code=401, detail="Invalid API Key")
     
     #verify provided key matches the hashed key in db
     if not bcrypt.checkpw(key.encode(), stored_key['api_key'].encode()):
         raise HTTPException(status_code=401, detail="API Key mismatch")
     
     return stored_key
+

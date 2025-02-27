@@ -194,6 +194,10 @@ def get_test_token_metadata():
         "description":"An autonomous multiagent crypto assistant",
         "image":"https://raw.githubusercontent.com/Tujiajiri-Africa/AjiraPayFinance-Presale-UI/main/src/assets/ajira_pay_logo.jpg"
     }
+
+@app.get("/api/v1/keys/logs", summary="Test API Key loggings")
+def get_get_logs():
+    pass
     
 def start() -> None:
     print("Starting server...")

@@ -20,7 +20,7 @@ async def verify_api_key(api_key: str = Depends(api_key_header)):
     if not api_key:
         raise HTTPException(status_code=404, detail="Missing API key")
     
-    if not stored_key["isActive"]:
+    if not stored_key["signing_secret"]:
         raise HTTPException(status_code=401, detail="Invalid API Key")
     
     #verify provided key matches the hashed key in db
@@ -46,7 +46,7 @@ async def securely_verify_api_key(api_key: str = Depends(api_key_header)):
     if not stored_key:
         raise HTTPException(status_code=404, detail="Missing API key")
     
-    if not stored_key.get("isActive", False):
+    if not stored_key.get("is_active", False):
         raise HTTPException(status_code=401, detail="Invalid API Key")
     
     try:
@@ -55,7 +55,7 @@ async def securely_verify_api_key(api_key: str = Depends(api_key_header)):
         
         # Get stored values
         stored_hashed_key = stored_key["key"]  # bcrypt hashed key
-        stored_signing_secret = stored_key["signingSecret"]  # base64 encoded
+        stored_signing_secret = stored_key["signing_secret"]  # base64 encoded
         
         # Decode the signing secret
         signing_secret = base64.urlsafe_b64decode(stored_signing_secret)

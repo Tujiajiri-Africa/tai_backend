@@ -100,7 +100,7 @@ class DatabaseService:
             "key": hashed_key,
             "signing_secret": stored_signing_secret, 
             "name": name,
-            "projectId": project_id,
+            "project_id": project_id,
             "expiresAt": None,
             "description": description,
             "environment": environment,

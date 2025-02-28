@@ -2,6 +2,9 @@ from supabase import Client, create_client
 from tai_backend.core.config import settings
 import bcrypt
 import secrets
+import base64
+import hashlib
+import hmac
 import uuid
 from fastapi import HTTPException
 import logging
@@ -46,43 +49,65 @@ class DatabaseService:
     async def generate_api_key(
         self,
         user_id: str,
-        name: str=None,
-        project_id: str=None,
-        environment: str="prod",
+        name: str = None,
+        project_id: str = None,
+        environment: str = "prod",
         description: str = None,
     ) -> tuple[str, str]:
-            
+        """
+        Generate a secure API key with HMAC signature
+        Returns: (plaintext_key, keyid)
+        """
         prefix = "prod_" if environment == "prod" else "test_"
-        plaintext_key = prefix + secrets.token_hex(16)
-            
-        hashed_key = bcrypt.hashpw(plaintext_key.encode(), bcrypt.gensalt()).decode()
+        
+        random_bytes = secrets.token_bytes(32)  # 256 bits of entropy
+        timestamp = secrets.token_hex(4)  # 8 characters
+        signing_secret = secrets.token_bytes(16) 
+        
+        key_raw = f"{prefix}{timestamp}{base64.urlsafe_b64encode(random_bytes).decode('utf-8').rstrip('=')}"
+        signature = hmac.new(
+            signing_secret,
+            key_raw.encode('utf-8'),
+            hashlib.sha256
+        ).hexdigest()[:16]
+        
+        plaintext_key = f"{key_raw}.{signature}"
+        
+        hashed_key = bcrypt.hashpw(
+            plaintext_key.encode('utf-8'),
+            bcrypt.gensalt()
+        ).decode('utf-8')
+        
+        stored_signing_secret = base64.urlsafe_b64encode(signing_secret).decode('utf-8')
         
         is_valid_user = self.client.table("User").select("clerkId").eq("clerkId", user_id).execute()
         
-        #logger.info(f"User Check for user id {user_id}: {is_valid_user.data}")
-
         if not is_valid_user.data or len(is_valid_user.data) == 0:
             raise HTTPException(status_code=401, detail="Unauthorized")
         
-        is_valid_user_project = self.client.table("DeveloperProject").select("*").eq("id", project_id).eq("userId", user_id).execute()
+        is_valid_user_project = self.client.table("DeveloperProject")\
+            .select("*")\
+            .eq("id", project_id)\
+            .eq("userId", user_id)\
+            .execute()
         
-        # logger.info(f"Project check for {project_id} and user {user_id}: {is_valid_user_project.data}")
-
         if not is_valid_user_project.data or len(is_valid_user_project.data) == 0:
             raise HTTPException(status_code=400, detail="Project not found for this user request.")
-                
+        
         data = {
             "id": str(uuid.uuid4()),
             "userId": user_id,
             "key": hashed_key,
+            "signing_secret": stored_signing_secret, 
             "name": name,
             "projectId": project_id,
             "expiresAt": None,
             "description": description,
+            "environment": environment,
         }
-            
+        
         response = self.client.table("ApiKey").insert(data).execute()
-            
+        
         if response.data and len(response.data) > 0:
             return plaintext_key, response.data[0]["id"]
-        raise Exception("Failed to create API key")    
+        raise Exception("Failed to create API key")   

@@ -10,7 +10,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from tai_backend.services.binance_service import BinanceApiService
 from tai_backend.services.market_data_service import MarketDataService
 from tai_backend.services.technical_analysis_service import TechnicalAnalyzer
-from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResponse
+from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResponse, MockNativeBalanceInput, MockNativeBalanceResponse
 from tai_backend.exceptions.custom_exceptions import DataFetchError, IndicatorCalculationError
 from tai_backend.routes import api_key
 
@@ -199,20 +199,18 @@ def get_test_token_metadata():
         "image":"https://raw.githubusercontent.com/Tujiajiri-Africa/AjiraPayFinance-Presale-UI/main/src/assets/ajira_pay_logo.jpg"
     }
 
-@app.post("/api/v1/wallet/balance/native", summary="Get the native balance of an address on the specififed network.")    
+@app.post(
+    "/api/v1/wallet/balance/native", 
+    summary="Get the native balance of an address on the specififed network.",
+    response_model=MockNativeBalanceResponse
+    )    
 def mock_get_native_balance(
-    request: Request
+    request: MockNativeBalanceInput
 ):
-    data = request.json()
+    walletAddress = request.walletAddress
+    network = request.network
     
-    walletAddress = data['walletAddress']
-    network = data['network']
-    
-    return {
-        "address": walletAddress, #"0x1234567890abcdef1234567890abcdef12345678",
-        "balance": "1 ETH",
-        "network": network #"mainnet"
-    }
+    return MockNativeBalanceResponse(network=network, address=walletAddress)
     
 def start() -> None:
     print("Starting server...")

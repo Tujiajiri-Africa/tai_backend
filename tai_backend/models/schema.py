@@ -225,3 +225,12 @@ class NewApiKeyRequest(BaseModel):
 class NewApiKeyResponse(BaseModel):
     plaintext_key: str    
     id: str
+
+class MockNativeBalanceInput(BaseModel):
+    walletAddress: str
+    network: Optional[str]
+
+class MockNativeBalanceResponse(BaseModel):
+    address: str
+    network: str
+    balance: str

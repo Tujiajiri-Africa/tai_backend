@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, Path, Query
+from fastapi import FastAPI, Depends, HTTPException, Path, Query, Request
 import uvicorn # type: ignore
 from dotenv import load_dotenv
 from datetime import datetime
@@ -201,14 +201,19 @@ def get_test_token_metadata():
 
 @app.post("/api/v1/wallet/balance/native", summary="Get the native balance of an address on the specififed network.")    
 def mock_get_native_balance(
-    walletAddress: str,
-    network: str
+    request: Request
 ):
+    data = request.json()
+    
+    walletAddress = data['walletAddress']
+    network = data['network']
+    
     return {
         "address": walletAddress, #"0x1234567890abcdef1234567890abcdef12345678",
         "balance": "1 ETH",
         "network": network #"mainnet"
     }
+    
 def start() -> None:
     print("Starting server...")
     uvicorn.run(app, host='127.0.0.1', port=8000)

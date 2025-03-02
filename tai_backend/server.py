@@ -198,7 +198,17 @@ def get_test_token_metadata():
         "description":"An autonomous multiagent crypto assistant",
         "image":"https://raw.githubusercontent.com/Tujiajiri-Africa/AjiraPayFinance-Presale-UI/main/src/assets/ajira_pay_logo.jpg"
     }
-    
+
+@app.post("/api/v1/wallet/balance/native", summary="Get the native balance of an address on the specififed network.")    
+def mock_get_native_balance(
+    walletAddress: str,
+    network: str
+):
+    return {
+        "address": walletAddress, #"0x1234567890abcdef1234567890abcdef12345678",
+        "balance": "1 ETH",
+        "network": network #"mainnet"
+    }
 def start() -> None:
     print("Starting server...")
     uvicorn.run(app, host='127.0.0.1', port=8000)

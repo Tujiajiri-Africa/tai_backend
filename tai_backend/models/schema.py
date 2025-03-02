@@ -234,3 +234,18 @@ class MockNativeBalanceResponse(BaseModel):
     address: str
     network: str
     balance: str
+
+class ERC20Detail(BaseModel):
+    address: str
+    name: str
+    symbol: str
+    
+class MockWalletERC20BalanceInput(BaseModel):
+    tokenAddress: str
+    walletAddress: str
+    network: Optional[str]
+
+class MockWalletERC20BalanceResponse(BaseModel):
+    address: str
+    balance: str
+    token: ERC20Detail

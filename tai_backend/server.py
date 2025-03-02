@@ -10,7 +10,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from tai_backend.services.binance_service import BinanceApiService
 from tai_backend.services.market_data_service import MarketDataService
 from tai_backend.services.technical_analysis_service import TechnicalAnalyzer
-from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResponse, MockNativeBalanceInput, MockNativeBalanceResponse
+from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResponse, MockNativeBalanceInput, MockNativeBalanceResponse, MockWalletERC20BalanceInput, MockWalletERC20BalanceResponse
 from tai_backend.exceptions.custom_exceptions import DataFetchError, IndicatorCalculationError
 from tai_backend.routes import api_key
 
@@ -211,7 +211,26 @@ def mock_get_native_balance(
     network = request.network
     
     return MockNativeBalanceResponse(network=network, address=walletAddress, balance="1 ETH")
+ 
+@app.post(
+    "/api/v1/wallet/balance/erc20", 
+    summary="Get the ERC20 balance of an address for the specified token address on the specififed network.",
+    response_model=MockWalletERC20BalanceResponse
+    )    
+def mock_get_erc20_balance(
+    request: MockWalletERC20BalanceInput
+):
+    walletAddress = request.walletAddress
+    tokenAddress = request.tokenAddress
     
+    token = {
+        "address": tokenAddress,
+        "symbol": "USDT",
+        "name": "USD Tether"
+    }
+    
+    return MockWalletERC20BalanceResponse(address=walletAddress, balance="1 USDT", token=token)
+   
 def start() -> None:
     print("Starting server...")
     uvicorn.run(app, host='127.0.0.1', port=8000)

@@ -210,7 +210,7 @@ def mock_get_native_balance(
     walletAddress = request.walletAddress
     network = request.network
     
-    return MockNativeBalanceResponse(network=network, address=walletAddress)
+    return MockNativeBalanceResponse(network=network, address=walletAddress, balance="1 ETH")
     
 def start() -> None:
     print("Starting server...")

@@ -14,6 +14,9 @@ from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResp
 from tai_backend.exceptions.custom_exceptions import DataFetchError, IndicatorCalculationError
 from tai_backend.routes import api_key
 from tai_backend.core.api_auth import securely_verify_api_key, verify_api_key_from_request
+from langchain.chat_models import init_chat_model
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.prompts import ChatPromptTemplate
 
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
@@ -238,7 +241,26 @@ def mock_get_erc20_balance(
     }
     
     return MockWalletERC20BalanceResponse(address=walletAddress, balance="1 USDT", token=token)
-   
+
+@app.post("/model/{modeld}/predict", summary="Query an AI model for some inferencing")
+async def query_model(
+    query: str,
+    api_key: str = Depends(verify_api_key_from_request)
+):
+    system_message = "You are Tai, an autonoous crypto agent designed and developed by Ajira Pay Finance. Answer the users' question with as much clarity as possible."
+    
+    prompt_template = ChatPromptTemplate.from_messages(
+        [("system", system_message), ("user", "{query}")]
+    )
+    
+    llm = init_chat_model(model="gpt-4o-mini", model_provider='openai')
+    
+    #prompt = prompt_template.invoke(query)
+
+    result = llm.invoke(prompt_template)
+    
+    return result
+    
 def start() -> None:
     print("Starting server...")
     uvicorn.run(app, host='127.0.0.1', port=8000)

@@ -13,7 +13,7 @@ from tai_backend.services.technical_analysis_service import TechnicalAnalyzer
 from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResponse, MockNativeBalanceInput, MockNativeBalanceResponse, MockWalletERC20BalanceInput, MockWalletERC20BalanceResponse
 from tai_backend.exceptions.custom_exceptions import DataFetchError, IndicatorCalculationError
 from tai_backend.routes import api_key
-from tai_backend.core.api_auth import securely_verify_api_key
+from tai_backend.core.api_auth import securely_verify_api_key, verify_api_key_from_request
 
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
@@ -207,7 +207,7 @@ def get_test_token_metadata():
     )    
 async def mock_get_native_balance(
     request: MockNativeBalanceInput,
-    api_key: str = Depends(securely_verify_api_key)
+    api_key: str = Depends(verify_api_key_from_request)
 ):
     walletAddress = request.walletAddress
     network = request.network

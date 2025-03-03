@@ -110,4 +110,14 @@ class DatabaseService:
         
         if response.data and len(response.data) > 0:
             return plaintext_key, response.data[0]["id"]
-        raise Exception("Failed to create API key")   
+        raise Exception("Failed to create API key") 
+
+    async def get_api_key_by_identifier(self, identifier, environment):
+        """Get API key by its identifier and environment"""
+        result = self.client.table("ApiKey")\
+            .select("*")\
+            .eq("identifier", identifier)\
+            .eq("environment", environment)\
+            .execute()
+        
+        return result.data[0] if result.data and len(result.data) > 0 else None  

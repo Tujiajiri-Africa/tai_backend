@@ -104,6 +104,7 @@ class DatabaseService:
             "expiresAt": None,
             "description": description,
             "environment": environment,
+            "identifier": timestamp,
         }
         
         response = self.client.table("ApiKey").insert(data).execute()

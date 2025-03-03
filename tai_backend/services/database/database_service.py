@@ -42,7 +42,7 @@ class DatabaseService:
         
         self.client.table("api_requests").insert(data).execute()
         
-    def get_api_key(self, api_key: str) -> dict | None:
+    async def get_api_key(self, api_key: str) -> dict | None:
         response = self.client.table("ApiKey").select("*").eq("key", api_key).execute()
         return response.data[0] if response.data else None
     

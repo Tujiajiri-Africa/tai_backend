@@ -267,7 +267,7 @@ async def query_model(
 
     result = llm.invoke(messages)
     
-    return result.content[0]
+    return result.content
     
 def start() -> None:
     print("Starting server...")

@@ -41,7 +41,7 @@ async def securely_verify_api_key(api_key: str = Depends(api_key_header)):
     # Extract the actual key
     key = api_key.split(" ")[1]
     
-    stored_key = await db_service.get_api_key(key)
+    stored_key = db_service.get_api_key(key)
     
     if not stored_key:
         raise HTTPException(status_code=404, detail="Missing API key")

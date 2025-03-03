@@ -243,7 +243,7 @@ def mock_get_erc20_balance(
     
     return MockWalletERC20BalanceResponse(address=walletAddress, balance="1 USDT", token=token)
 
-@app.post("/model/{modeld}/predict", summary="Query an AI model for some inferencing")
+@app.post("/api/v1/model/{modeld}/predict", summary="Query an AI model for some inferencing")
 async def query_model(
     query: MockAiModelInferenceInput,
     api_key: str = Depends(verify_api_key_from_request)

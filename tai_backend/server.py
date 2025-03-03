@@ -252,15 +252,20 @@ async def query_model(
     
     _query = query.query
     
-    prompt_template = ChatPromptTemplate.from_messages(
-        [("system", system_message), ("user", f"{_query}")]
-    )
+    messages = [
+        SystemMessage(system_message),
+        HumanMessage(_query),
+    ]
+    
+    # prompt_template = ChatPromptTemplate.from_messages(
+    #     [("system", system_message), ("user", f"{_query}")]
+    # )
     
     llm = init_chat_model(model="gpt-4o-mini", model_provider='openai')
     
     #prompt = prompt_template.invoke(query)
 
-    result = llm.invoke(prompt_template)
+    result = llm.invoke(messages)
     
     return result
     

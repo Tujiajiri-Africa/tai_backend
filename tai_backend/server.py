@@ -220,7 +220,8 @@ async def mock_get_native_balance(
     response_model=MockWalletERC20BalanceResponse
     )    
 def mock_get_erc20_balance(
-    request: MockWalletERC20BalanceInput
+    request: MockWalletERC20BalanceInput,
+    api_key: str = Depends(verify_api_key_from_request)
 ):
     walletAddress = request.walletAddress
     tokenAddress = request.tokenAddress

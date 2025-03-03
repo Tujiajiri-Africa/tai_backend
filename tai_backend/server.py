@@ -11,6 +11,7 @@ from tai_backend.services.binance_service import BinanceApiService
 from tai_backend.services.market_data_service import MarketDataService
 from tai_backend.services.technical_analysis_service import TechnicalAnalyzer
 from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResponse, MockNativeBalanceInput, MockNativeBalanceResponse, MockWalletERC20BalanceInput, MockWalletERC20BalanceResponse
+from tai_backend.models.schema import MockAiModelInferenceInput
 from tai_backend.exceptions.custom_exceptions import DataFetchError, IndicatorCalculationError
 from tai_backend.routes import api_key
 from tai_backend.core.api_auth import securely_verify_api_key, verify_api_key_from_request
@@ -244,13 +245,15 @@ def mock_get_erc20_balance(
 
 @app.post("/model/{modeld}/predict", summary="Query an AI model for some inferencing")
 async def query_model(
-    query: str,
+    query: MockAiModelInferenceInput,
     api_key: str = Depends(verify_api_key_from_request)
 ):
     system_message = "You are Tai, an autonoous crypto agent designed and developed by Ajira Pay Finance. Answer the users' question with as much clarity as possible."
     
+    _query = query.query
+    
     prompt_template = ChatPromptTemplate.from_messages(
-        [("system", system_message), ("user", "{query}")]
+        [("system", system_message), ("user", f"{_query}")]
     )
     
     llm = init_chat_model(model="gpt-4o-mini", model_provider='openai')

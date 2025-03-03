@@ -249,3 +249,8 @@ class MockWalletERC20BalanceResponse(BaseModel):
     address: str
     balance: str
     token: ERC20Detail
+
+class MockAiModelInferenceInput(BaseModel):
+    query: str
+    maxTokens: Optional[int]
+    model: Optional[str]

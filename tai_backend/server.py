@@ -243,12 +243,12 @@ def mock_get_erc20_balance(
     
     return MockWalletERC20BalanceResponse(address=walletAddress, balance="1 USDT", token=token)
 
-@app.post("/api/v1/model/{modeld}/predict", summary="Query an AI model for some inferencing")
+@app.post("/api/v1/models/{modeld}/predict", summary="Query an AI model for some inferencing")
 async def query_model(
     query: MockAiModelInferenceInput,
     api_key: str = Depends(verify_api_key_from_request)
 ):
-    system_message = "You are Tai, an autonoous crypto agent designed and developed by Ajira Pay Finance. Answer the users' question with as much clarity as possible."
+    system_message = "You are Tai, an autonomous crypto agent designed and developed by Ajira Pay Finance. Answer the users' question with as much clarity as possible."
     
     _query = query.query
     

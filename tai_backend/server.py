@@ -84,6 +84,7 @@ def health():
 @app.get("/api/v1/{ticker}/price", summary="Get the ticker price information")
 def get_ticker_price(
     ticker: Annotated[str, Path(title="The ticker of the asset to fetch price for")],
+    api_key: str = Depends(verify_api_key_from_request)
 ):
     data = binance_service.get_ticker(ticker)
     json_response = jsonable_encoder(data)
@@ -93,6 +94,7 @@ def get_ticker_price(
 @app.get("/api/v1/{ticker}/avg-price", summary="Get the ticker average price")
 def get_ticker_average_price(
     ticker: Annotated[str, Path(title="The ticker of the asset to fetch the average price for")],
+    api_key: str = Depends(verify_api_key_from_request)
 ):
     data = binance_service.get_avg_price(ticker)
     json_response = jsonable_encoder(data)
@@ -112,6 +114,7 @@ def get_ticker_average_price(
 async def get_technical_indicators(
     #ticker: Annotated[str, Path(title="The asset symbol to perform technical analysis on")]
     analyzer: TechnicalAnalyzer = Depends(get_technical_analyzer),
+    api_key: str = Depends(verify_api_key_from_request)
 ):
     try:
         # trend, latest_data = technical_analyzer.analyze_asset_trend(symbol=f"{ticker}", period="1y")
@@ -185,7 +188,9 @@ async def get_technical_indicators(
         )
         
 @app.get("/api/v1/markets/summary", summary="Get the top global assets by market cap")
-def get_top_assets_by_marketcap():
+def get_top_assets_by_marketcap(
+    api_key: str = Depends(verify_api_key_from_request)
+):
     data = market_servive.get_top_performing_assets()
     json_response = jsonable_encoder(data)
     

@@ -94,6 +94,12 @@ async def log_api_request(
         logger.error(f"Invalid identifier length or missing: {identifier}")
         raise HTTPException(status_code=401, detail="Invalid API key identifier")
     
+    user_id = api_key.get("userId", None)
+    
+    if not user_id:
+        logger.error(f"Missing user ID for identifier: {identifier}")
+        raise HTTPException(status_code=404, detail="Missing user ID for identifier")
+    
     try:
         yield #process the request
         status_code = "200"
@@ -123,7 +129,8 @@ async def log_api_request(
                 request_timestamp=request_timestamp,
                 response_time_ms=response_time_ms,
                 client_ip=client_ip,
-                error_message=error_message
+                error_message=error_message,
+                user_id=user_id
             )
         except Exception as e:
             logger.error(f"Failed to log request: {str(e)}")

@@ -21,6 +21,7 @@ class DatabaseService:
     def log_api_request(
         self,
         id: str,
+        user_id: str,
         api_key_id: str,
         endpoint: str,
         method: str,
@@ -39,7 +40,8 @@ class DatabaseService:
             "request_timestamp": request_timestamp,
             "response_time_ms": response_time_ms,
             "client_ip": client_ip,
-            "error_message": error_message
+            "error_message": error_message,
+            "user_id": user_id
         }
         
         self.client.table("ApiRequest").insert(data).execute()

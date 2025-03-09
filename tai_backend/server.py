@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Depends, HTTPException, Path, Query, Request
 import uvicorn # type: ignore
 from dotenv import load_dotenv
-from datetime import datetime
+from datetime import datetime, UTC
 from fastapi.middleware.cors import CORSMiddleware # type: ignore
 from tai_backend.chain import create_graph
 from tai_backend.chat_input_types import ChatInputType 
@@ -10,6 +10,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from tai_backend.services.binance_service import BinanceApiService
 from tai_backend.services.market_data_service import MarketDataService
 from tai_backend.services.technical_analysis_service import TechnicalAnalyzer
+from tai_backend.services.database.database_service import DatabaseService
 from tai_backend.models.schema import AnalysisSuccessResponse, AnalysisErrorResponse, MockNativeBalanceInput, MockNativeBalanceResponse, MockWalletERC20BalanceInput, MockWalletERC20BalanceResponse
 from tai_backend.models.schema import MockAiModelInferenceInput
 from tai_backend.exceptions.custom_exceptions import DataFetchError, IndicatorCalculationError
@@ -23,7 +24,19 @@ from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from typing import Annotated
 
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
+import time
+import logging
+
+from uuid import uuid4
+
 load_dotenv()
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 origins = [
     "http://localhost",
@@ -32,11 +45,16 @@ origins = [
     "*.ajirapay.finance"
 ]
 
+limiter = Limiter(key_func=get_remote_address)
+
 app = FastAPI(
     title="TaiAi Backend",
     version="1.0.0",
     description="Tai AI backend server using Langchain's Runnable interface"
 )
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.include_router(api_key.router, prefix="/api/v1")
 
@@ -53,13 +71,62 @@ app.add_middleware(
 
 binance_service = BinanceApiService()
 market_servive = MarketDataService()
-#technical_analyzer = TechnicalAnalyzer()
+database_service = DatabaseService()
 
 graph = create_graph()
     
 runnable = graph.with_types(input_type=ChatInputType, output_type=dict)
     
 add_routes(app, runnable, path="/api/chat", playground_type="chat")
+
+async def log_api_request(
+    request: Request, 
+    api_key: dict = Depends(verify_api_key_from_request)
+):
+    start_time = time.time()
+    client_ip = get_remote_address(request)
+    endpoint = str(request.url.path)
+    method = request.method
+    
+    identifier = api_key.get("identifier", None)
+    
+    if not identifier or len(identifier) != 8:
+        logger.error(f"Invalid identifier length or missing: {identifier}")
+        raise HTTPException(status_code=401, detail="Invalid API key identifier")
+    
+    try:
+        yield #process the request
+        status_code = "200"
+        error_message = None
+        
+    except HTTPException as e:
+        status_code = str(e.status_code)
+        error_message = e.detail
+        raise
+    
+    except Exception as e:
+        status_code = "500"
+        error_message = str(e)
+        raise
+    finally:
+        response_time_ms = int((time.time() - start_time) * 1000)
+        request_timestamp = datetime.now(UTC).isoformat()
+        
+        #log to database
+        try:
+            database_service.log_api_request(
+                id=str(uuid4()),
+                api_key_id=identifier,
+                endpoint=endpoint,
+                method=method,
+                status_code=status_code,
+                request_timestamp=request_timestamp,
+                response_time_ms=response_time_ms,
+                client_ip=client_ip,
+                error_message=error_message
+            )
+        except Exception as e:
+            logger.error(f"Failed to log request: {str(e)}")
 
 # Dependency
 def get_technical_analyzer(
@@ -72,6 +139,7 @@ def get_technical_analyzer(
     return analyzer
 
 @app.get("/")
+@limiter.exempt
 def home():
     return {
         "status": "Active",
@@ -79,6 +147,7 @@ def home():
 }
 
 @app.get("/health")
+@limiter.exempt
 def health():
     return {
         "status": "Active",
@@ -88,7 +157,7 @@ def health():
 @app.get("/api/v1/{ticker}/price", summary="Get the ticker price information")
 def get_ticker_price(
     ticker: Annotated[str, Path(title="The ticker of the asset to fetch price for")],
-    api_key: str = Depends(verify_api_key_from_request)
+    _log: None = Depends(log_api_request)
 ):
     data = binance_service.get_ticker(ticker)
     json_response = jsonable_encoder(data)
@@ -98,7 +167,7 @@ def get_ticker_price(
 @app.get("/api/v1/{ticker}/avg-price", summary="Get the ticker average price")
 def get_ticker_average_price(
     ticker: Annotated[str, Path(title="The ticker of the asset to fetch the average price for")],
-    api_key: str = Depends(verify_api_key_from_request)
+    _log: None = Depends(log_api_request)
 ):
     data = binance_service.get_avg_price(ticker)
     json_response = jsonable_encoder(data)
@@ -118,7 +187,7 @@ def get_ticker_average_price(
 async def get_technical_indicators(
     #ticker: Annotated[str, Path(title="The asset symbol to perform technical analysis on")]
     analyzer: TechnicalAnalyzer = Depends(get_technical_analyzer),
-    api_key: str = Depends(verify_api_key_from_request)
+    _log: None = Depends(log_api_request)
 ):
     try:
         # trend, latest_data = technical_analyzer.analyze_asset_trend(symbol=f"{ticker}", period="1y")
@@ -193,7 +262,7 @@ async def get_technical_indicators(
         
 @app.get("/api/v1/markets/summary", summary="Get the top global assets by market cap")
 def get_top_assets_by_marketcap(
-    api_key: str = Depends(verify_api_key_from_request)
+    _log: None = Depends(log_api_request)
 ):
     data = market_servive.get_top_performing_assets()
     json_response = jsonable_encoder(data)
@@ -216,7 +285,7 @@ def get_test_token_metadata():
     )    
 async def mock_get_native_balance(
     request: MockNativeBalanceInput,
-    api_key: str = Depends(verify_api_key_from_request)
+    _log: None = Depends(log_api_request)
 ):
     walletAddress = request.walletAddress
     network = request.network
@@ -230,7 +299,7 @@ async def mock_get_native_balance(
     )    
 def mock_get_erc20_balance(
     request: MockWalletERC20BalanceInput,
-    api_key: str = Depends(verify_api_key_from_request)
+    _log: None = Depends(log_api_request)
 ):
     walletAddress = request.walletAddress
     tokenAddress = request.tokenAddress
@@ -246,7 +315,7 @@ def mock_get_erc20_balance(
 @app.post("/api/v1/models/{modeld}/predict", summary="Query an AI model for some inferencing")
 async def query_model(
     query: MockAiModelInferenceInput,
-    api_key: str = Depends(verify_api_key_from_request)
+    _log: None = Depends(log_api_request)
 ):
     system_message = "You are Tai, an autonomous crypto agent designed and developed by Ajira Pay Finance. Answer the users' question with as much clarity as possible."
     

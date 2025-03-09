@@ -20,6 +20,7 @@ class DatabaseService:
         
     def log_api_request(
         self,
+        id: str,
         api_key_id: str,
         endpoint: str,
         method: str,
@@ -30,6 +31,7 @@ class DatabaseService:
         error_message: str = None
     ):
         data = {
+            "id": id,
             "api_key_id": api_key_id,
             "endpoint": endpoint,
             "method": method,
@@ -40,7 +42,7 @@ class DatabaseService:
             "error_message": error_message
         }
         
-        self.client.table("api_requests").insert(data).execute()
+        self.client.table("ApiRequest").insert(data).execute()
         
     async def get_api_key(self, api_key: str) -> dict | None:
         response = self.client.table("ApiKey").select("*").eq("key", api_key).execute()

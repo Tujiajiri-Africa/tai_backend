@@ -44,7 +44,7 @@ jobs:
     - name: Install dependencies
       run: poetry install --only main
 
-    # Run tests (optional)
+    # Run tests (optional )
     - name: Run tests
       run: poetry run pytest
       if: success()

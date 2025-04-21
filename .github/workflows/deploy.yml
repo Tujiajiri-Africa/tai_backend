@@ -18,13 +18,18 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: '3.10'
+        python-version: '3.13'
 
     # Install Poetry
     - name: Install Poetry
       run: |
         curl -sSL https://install.python-poetry.org | python3 -
         echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+    # Configure Poetry to use Python 3.13
+    - name: Configure Poetry environment
+      run: |
+        poetry env use python3.13
 
     # Cache Poetry dependencies
     - name: Cache Poetry dependencies
@@ -48,21 +53,28 @@ jobs:
     - name: Deploy to EC2
       env:
         EC2_HOST: ${{ secrets.EC2_HOST }}
-        EC2_USER: ${{ secrets.EC2_USER }}
+        EC2_USER: Ubuntu
         EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
       run: |
         # Set up SSH key
         echo "$EC2_SSH_KEY" > deploy_key
         chmod 600 deploy_key
 
+        # Create directory if it doesn't exist
+        ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
+          mkdir -p /home/$EC2_USER/tai-backend
+          chown -R $EC2_USER:$EC2_USER /home/$EC2_USER/tai-backend
+        EOF
+
         # Copy code to EC2
         rsync -avz --delete -e "ssh -i deploy_key -o StrictHostKeyChecking=no" \
-          . $EC2_USER@$EC2_HOST:/home/$EC2_USER/fastapi-app
+          . $EC2_USER@$EC2_HOST:/home/$EC2_USER/tai-backend/
 
         # SSH into EC2 and set up app
         ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
-          cd /home/$EC2_USER/fastapi-app
+          cd /home/$EC2_USER/tai-backend
           export PATH="$HOME/.local/bin:$PATH"
+          poetry env use python3.13
           poetry install --only main
           sudo systemctl restart fastapi || sudo systemctl start fastapi
         EOF

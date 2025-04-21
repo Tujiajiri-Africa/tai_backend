@@ -53,7 +53,7 @@ jobs:
     - name: Deploy to EC2
       env:
         EC2_HOST: ${{ secrets.EC2_HOST }}
-        EC2_USER: Ubuntu
+        EC2_USER: ubuntu
         EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
       run: |
         # Debug: Print SSH key (masked for security)

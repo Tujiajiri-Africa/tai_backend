@@ -101,7 +101,7 @@ async def log_api_request(
         raise HTTPException(status_code=404, detail="Missing user ID for identifier")
     
     try:
-        yield #process the request
+        yield #process the request 
         status_code = "200"
         error_message = None
         

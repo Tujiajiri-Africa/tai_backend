@@ -56,9 +56,16 @@ jobs:
         EC2_USER: Ubuntu
         EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
       run: |
-        # Set up SSH key
+        # Debug: Print SSH key (masked for security)
+        echo "SSH key starts with: $(echo $EC2_SSH_KEY | head -c 20)..."
+
+        # Debug: Check if deploy_key is created
         echo "$EC2_SSH_KEY" > deploy_key
         chmod 600 deploy_key
+        ls -l deploy_key
+
+        # Debug: Test SSH connection
+        ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST whoami || echo "SSH connection failed"
 
         # Create directory if it doesn't exist
         ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'

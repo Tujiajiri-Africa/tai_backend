@@ -61,7 +61,7 @@ async def securely_verify_api_key(api_key: str = Depends(api_key_header)):
         # Decode the signing secret
         signing_secret = base64.urlsafe_b64decode(stored_signing_secret)
         
-        # Verify HMAC signature
+        # Verify HMAC signature 
         calculated_signature = hmac.new(
             signing_secret,
             key_body.encode('utf-8'),

@@ -30,6 +30,8 @@ from slowapi.errors import RateLimitExceeded
 
 import time
 import logging
+import sys
+import signal
 
 from uuid import uuid4
 
@@ -78,6 +80,12 @@ graph = create_graph()
 runnable = graph.with_types(input_type=ChatInputType, output_type=dict)
     
 add_routes(app, runnable, path="/api/chat", playground_type="chat")
+
+def handle_shutdown():
+    print("Shutting down gracefully...")
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, lambda signum, frame: handle_shutdown())
 
 async def log_api_request(
     request: Request, 

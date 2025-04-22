@@ -82,7 +82,7 @@ jobs:
           . $EC2_USER@$EC2_HOST:/home/$EC2_USER/tai-backend/
 
         # SSH into EC2 and set up app
-        ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << "EOF"
+        ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << EOF
           echo "Attempting to change directory to /home/$EC2_USER/tai-backend"
           cd /home/$EC2_USER/tai-backend || { echo "Failed to change directory to /home/$EC2_USER/tai-backend"; exit 1; }
           pwd
@@ -92,7 +92,7 @@ jobs:
             echo "$ENV_FILE" > .env
             chmod 600 .env
           fi
-          export PATH="$HOME/.local/bin:$PATH"
+          export PATH="\$HOME/.local/bin:\$PATH"
           poetry env use python3.13
           poetry install --only main
           sudo systemctl restart fastapi || sudo systemctl start fastapi

@@ -80,7 +80,9 @@ jobs:
 
         # SSH into EC2 and set up app
         ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << "EOF"
-          cd /home/$EC2_USER/tai-backend
+          cd /home/$EC2_USER/tai-backend || { echo "Failed to change directory to /home/$EC2_USER/tai-backend"; exit 1; }
+          pwd  # Debug: Print current directory
+          ls -l  # Debug: List directory contents
           export PATH="$HOME/.local/bin:$PATH"
           poetry env use python3.13
           poetry install --only main

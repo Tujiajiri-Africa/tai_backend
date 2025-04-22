@@ -72,7 +72,7 @@ jobs:
 
         # Create directory if it doesn't exist
         ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST "mkdir -p /home/$EC2_USER/tai-backend"
-        ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST "chown -R $EC2_USER:$EC2_USER /home/$EC2_USER/tai-backend"
+        ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST "sudo chown -R $EC2_USER:$EC2_USER /home/$EC2_USER/tai-backend"
 
         # Copy code to EC2
         rsync -avz --delete -e "ssh -i deploy_key -o StrictHostKeyChecking=no" \

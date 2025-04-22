@@ -87,14 +87,10 @@ jobs:
           cd /home/$EC2_USER/tai-backend || { echo "Failed to change directory to /home/$EC2_USER/tai-backend"; exit 1; }
           pwd
           ls -l
-          # Recreate .env file if it doesn't exist
-          if [ ! -f .env ]; then
-            echo "$ENV_FILE" > .env
-            chmod 600 .env
-          fi
           export PATH="\$HOME/.local/bin:\$PATH"
           poetry env use python3.13
           poetry install --only main
+          sudo systemctl daemon-reload
           sudo systemctl restart fastapi || sudo systemctl start fastapi
         EOF
 

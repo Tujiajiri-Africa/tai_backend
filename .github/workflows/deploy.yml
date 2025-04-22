@@ -70,19 +70,28 @@ jobs:
         # Debug: Print EC2_USER value
         echo "EC2_USER is: $EC2_USER"
 
+        # Debug: Print resolved directory path
+        echo "Target directory: /home/$EC2_USER/tai-backend"
+
         # Create directory if it doesn't exist
-        ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST "mkdir -p /home/$EC2_USER/tai-backend"
+        ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST "mkdir -p /home/$EC2_USER/tai-backend" || { echo "Failed to create directory /home/$EC2_USER/tai-backend"; exit 1; }
         ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST "sudo chown -R $EC2_USER:$EC2_USER /home/$EC2_USER/tai-backend"
 
         # Copy code to EC2
-        rsync -avz --delete -e "ssh -i deploy_key -o StrictHostKeyChecking=no" \
+        rsync -avz --delete --exclude '.env' -e "ssh -i deploy_key -o StrictHostKeyChecking=no" \
           . $EC2_USER@$EC2_HOST:/home/$EC2_USER/tai-backend/
 
         # SSH into EC2 and set up app
         ssh -i deploy_key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << "EOF"
+          echo "Attempting to change directory to /home/$EC2_USER/tai-backend"
           cd /home/$EC2_USER/tai-backend || { echo "Failed to change directory to /home/$EC2_USER/tai-backend"; exit 1; }
-          pwd  # Debug: Print current directory
-          ls -l  # Debug: List directory contents
+          pwd
+          ls -l
+          # Recreate .env file if it doesn't exist
+          if [ ! -f .env ]; then
+            echo "$ENV_FILE" > .env
+            chmod 600 .env
+          fi
           export PATH="$HOME/.local/bin:$PATH"
           poetry env use python3.13
           poetry install --only main

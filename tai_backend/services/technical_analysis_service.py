@@ -7,6 +7,7 @@ from typing import Optional, Dict, Tuple, Union
 from datetime import datetime, timedelta
 import logging
 from tai_backend.exceptions.custom_exceptions import DataFetchError, IndicatorCalculationError
+from curl_cffi import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -48,6 +49,7 @@ class TechnicalAnalyzer:
             return self._data_cache
 
         try:
+            session = requests.Session(impersonate="chrome")
             end_date = datetime.now()
             days = max({'1y': 365, '1mo': 30, '1d': 1, '1h': 1}.get(self.period, 365), 30)
             start_date = end_date - timedelta(days=days)
@@ -55,7 +57,7 @@ class TechnicalAnalyzer:
             
             logger.info(f"Fetching data for {self.symbol} from {start_date} to {end_date}")
             
-            ticker = yf.Ticker(self.symbol)
+            ticker = yf.Ticker(self.symbol, session=session)
             data = ticker.history(
                 start=start_date,
                 end=end_date,

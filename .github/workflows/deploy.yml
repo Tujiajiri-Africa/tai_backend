@@ -40,6 +40,10 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-poetry-
 
+    # Update poetry.lock
+    - name: Update poetry.lock
+      run: poetry lock
+
     # Install dependencies
     - name: Install dependencies
       run: poetry install --only main
